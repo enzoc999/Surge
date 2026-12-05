@@ -1020,7 +1020,7 @@ body.rm .hero-body svg,body.rm #restbar.low .time,body.rm #app.enter .tl,body.rm
 <script>
 (()=>{
 'use strict';
-const SHEET_ID='126koD-9YqiHV7HJNxgFHlnRbtP-1_34HsVpQPuL5m10';
+const SHEET_ID='';
 const SHEET_RANGE="'Untitled'!A1";
 const SHEET_URL='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/edit';
 
@@ -1778,8 +1778,16 @@ async function hostedDb(){
   const uid=ss.user&&ss.user.id;if(!uid)return null;
   try{const last=localStorage.getItem('wk_uid');if(last!==uid){if(last){Object.keys(localStorage).filter(k=>k.indexOf('wk_')===0).forEach(k=>localStorage.removeItem(k))}localStorage.setItem('wk_uid',uid);if(last){location.reload();return null}}}catch(e){}
   S.user={id:uid,email:(ss.user&&ss.user.email)||''};
+  S.raw=duoRaw(uid);
   return makeAdapter(uid);
 }
+function duoRaw(uid){
+  return{doc:path=>{
+    const code=path.slice(path.indexOf('/')+1);
+    return{
+      get:async()=>{const r=await sbRest('duo?select=pid,n,ts&code=eq.'+encodeURIComponent(code));const d=r&&r[0];return{exists:!!d,data:()=>d?{pid:d.pid,n:d.n,ts:+d.ts}:null}},
+      set:x=>sbRest('duo?on_conflict=code',{method:'POST',headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},body:{code,pid:x.pid,n:x.n,ts:x.ts,owner:uid}})
+    }}}}
 const WF_KEY='9c0dce9b-ba03-4d4f-a674-7aa7d49ad2f0';
 const FB_T=[['idee','Idée'],['bug','Bug'],['autre','Autre']];
 function fbBody(){
@@ -3282,7 +3290,7 @@ function viewPlus(){
   const bk=(S.bkMsg?'<p class="note">'+esc(S.bkMsg)+'</p>':'')+
    '<div class="row wrapx" style="gap:8px"><button class="btn ghost sm" data-act="bk-copy">Copier la sauvegarde</button></div>'+(S.bkText?'<textarea class="bkta" readonly aria-label="Sauvegarde à copier">'+esc(S.bkText)+'</textarea>':'')+
    '<textarea class="bkta" id="bkin" placeholder="Pour restaurer : colle ici une sauvegarde" aria-label="Sauvegarde à importer"></textarea><div><button class="btn ghost sm" data-act="bk-import">Importer</button></div>';
-  const rs='<p class="sub">Efface séances, succès, objectifs et réglages (poids de corps conservé, feuille Google non touchée).</p><div><button class="btn ghost sm" data-act="reset" style="'+(S.confirm==='reset'?'background:var(--accent);color:var(--accent-ink);border-color:var(--accent)':'')+'">'+(S.confirm==='reset'?'Confirmer : tout effacer':'Tout remettre à zéro')+'</button></div>';
+  const rs='<p class="sub">Efface séances, succès, objectifs et réglages (poids de corps conservé).</p><div><button class="btn ghost sm" data-act="reset" style="'+(S.confirm==='reset'?'background:var(--accent);color:var(--accent-ink);border-color:var(--accent)':'')+'">'+(S.confirm==='reset'?'Confirmer : tout effacer':'Tout remettre à zéro')+'</button></div>';
   return '<header><p class="fl">Réglages</p><h1 class="disp">Plus</h1></header>'+
   '<h2 class="grp">Profil</h2>'+
   '<section class="card bwrow"><span>Poids de corps</span><div class="step"><button data-act="bw" data-v="-0.5" aria-label="Moins 0,5 kilo">−</button><output style="min-width:70px">'+fmt(S.prefs.bw)+' kg</output><button data-act="bw" data-v="0.5" aria-label="Plus 0,5 kilo">+</button></div></section>'+
