@@ -1778,16 +1778,9 @@ async function hostedDb(){
   const uid=ss.user&&ss.user.id;if(!uid)return null;
   try{const last=localStorage.getItem('wk_uid');if(last!==uid){if(last){Object.keys(localStorage).filter(k=>k.indexOf('wk_')===0).forEach(k=>localStorage.removeItem(k))}localStorage.setItem('wk_uid',uid);if(last){location.reload();return null}}}catch(e){}
   S.user={id:uid,email:(ss.user&&ss.user.email)||''};
-  S.raw=duoRaw(uid);
+  S.raw=true;
   return makeAdapter(uid);
 }
-function duoRaw(uid){
-  return{doc:path=>{
-    const code=path.slice(path.indexOf('/')+1);
-    return{
-      get:async()=>{const r=await sbRest('duo?select=pid,n,ts&code=eq.'+encodeURIComponent(code));const d=r&&r[0];return{exists:!!d,data:()=>d?{pid:d.pid,n:d.n,ts:+d.ts}:null}},
-      set:x=>sbRest('duo?on_conflict=code',{method:'POST',headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},body:{code,pid:x.pid,n:x.n,ts:x.ts,owner:uid}})
-    }}}}
 const WF_KEY='9c0dce9b-ba03-4d4f-a674-7aa7d49ad2f0';
 const FB_T=[['idee','Idée'],['bug','Bug'],['autre','Autre']];
 function fbBody(){
@@ -2482,10 +2475,9 @@ async function duoNew(pid){
   S.duo={code:null,pid,name:pr.name.split(' - ')[0],busy:true};render();
   try{
     for(let k=0;k<6;k++){
-      const c=String(Math.floor(Math.random()*9000)+1000),dr=S.raw.doc('duo/'+c);
-      let ex=null;try{ex=await dr.get()}catch(e){}
-      if(ex&&ex.exists){const o=ex.data();if(o&&Date.now()-o.ts<432e5)continue}
-      await dr.set({pid,n:pr.name,ts:Date.now()});
+      const c=String(Math.floor(Math.random()*9000)+1000);
+      const ok=await sbRest('rpc/duo_create',{method:'POST',body:{p_code:c,p_pid:String(pid),p_n:pr.name}});
+      if(ok!==true)continue;
       S.duo={code:c,pid,name:pr.name.split(' - ')[0]};render();return;
     }
     throw new Error('x')
@@ -2497,9 +2489,9 @@ async function duoJoin(){
   if(!S.raw){S.duo={...d,err:'Indisponible hors connexion.'};render();return}
   S.duo={...d,busy:true,err:''};render();
   try{
-    const r=await S.raw.doc('duo/'+c).get();
-    const o=r.exists?r.data():null;
-    if(!o||Date.now()-o.ts>432e5||!findProg(o.pid)){S.duo={...d,in:c,err:'Code inconnu ou expiré.'};render();return}
+    const r=await sbRest('rpc/duo_lookup',{method:'POST',body:{p_code:c}});
+    const o=Array.isArray(r)&&r[0]?r[0]:null;
+    if(!o||!findProg(o.pid)){S.duo={...d,in:c,err:'Code inconnu ou expiré.'};render();return}
     S.duo=null;startSession(o.pid)
   }catch(e){S.duo={...d,in:c,err:'Impossible de lire le code.'};render()}
 }
