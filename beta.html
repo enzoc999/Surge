@@ -1094,6 +1094,12 @@ h2{color:var(--accent)!important;letter-spacing:.16em!important;font-size:12px!i
 .tcr .bmr{flex-wrap:wrap!important;overflow:visible!important;justify-content:center}
 .scard{padding:14px 16px!important}
 .scard.best{padding:14px 16px!important}
+.hero-main{grid-template-columns:1fr 148px!important;gap:6px!important;align-items:start}
+.hero-body{margin:-6px -4px -10px 0}
+.hero-body svg{filter:drop-shadow(0 0 10px rgba(145,255,0,.25))}
+.hero .t{font-size:clamp(24px,7.6vw,30px)!important}
+.hero-txt .dots{gap:4px}
+.hero-txt .chip{font-size:10.5px!important;padding:1px 7px!important}
 #plan-ed .pe-h h2{font-size:28px!important;color:var(--ink)!important;font-style:italic;letter-spacing:.02em!important;flex:1;margin:0}
 #plan-ed p{color:var(--ink-2);line-height:1.4}
 </style>
@@ -1540,7 +1546,7 @@ function introFlow(post){
   return new Promise(res=>{
     const A={name:'',goal:'',lv:'',days:0,sel:[]};
     const LV=[['d','Débutant','Moins d’un an',1],['i','Intermédiaire','1 à 3 ans',2],['a','Expérimenté','3 ans et plus',3]];
-    const el=document.createElement('div');el.id='intro';document.body.appendChild(el);
+    const el=document.createElement('div');el.id='intro';(document.getElementById('phone')||document.body).appendChild(el);
     const eo=x=>1-Math.pow(1-x,3),eb=x=>{const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},cl=x=>Math.max(0,Math.min(1,x));
     const calm=rmSys();
     const vv=window.visualViewport;
@@ -1748,7 +1754,7 @@ var PL=(()=>{
   };
   const open=(v,d)=>{
     if(!S.prefs.plan)return;view=v;swapD=d;
-    if(!ed){ed=document.createElement('div');ed.id='plan-ed';document.body.appendChild(ed)}
+    if(!ed){ed=document.createElement('div');ed.id='plan-ed';(document.getElementById('phone')||document.body).appendChild(ed)}
     v==='swap'?paintSwap():paintMain();
     const b=ed.querySelector('.pe-b');if(b)b.scrollTop=0;
   };
@@ -1860,7 +1866,7 @@ function authScreen(m0,notice){
       };
       if(msg){}
     };
-    paint(notice,false);document.body.appendChild(el);aIn();
+    paint(notice,false);(document.getElementById('phone')||document.body).appendChild(el);aIn();
   });
 }
 function newPassScreen(tok){
@@ -1870,7 +1876,7 @@ function newPassScreen(tok){
     el.innerHTML='<form class="aform" novalidate><h1>SURGE</h1><p class="asub">Choisis ton nouveau mot de passe.</p>'+
       '<input id="a-pass" type="password" autocomplete="new-password" placeholder="Nouveau mot de passe (6 caractères min.)" required>'+
       '<div class="aerr" id="a-err" role="alert"></div><button class="abtn" type="submit">Enregistrer</button></form>';
-    document.body.appendChild(el);
+    (document.getElementById('phone')||document.body).appendChild(el);
     const f=el.querySelector('form'),er=el.querySelector('#a-err');
     f.onsubmit=async ev=>{
       ev.preventDefault();if(busy)return;
@@ -2099,7 +2105,7 @@ function splash(){
   if(rmOn()||document.getElementById('splash'))return;
   const el=document.createElement('div');el.id='splash';el.setAttribute('aria-hidden','true');
   el.innerHTML='<div class="gl"></div><b>'+[...'SURGE'].map(c=>'<span>'+c+'</span>').join('')+'</b><i></i>';
-  document.body.appendChild(el);
+  (document.getElementById('phone')||document.body).appendChild(el);
   const gl=el.querySelector('.gl'),bx=el.querySelector('b'),L=[...bx.children],bar=el.querySelector('i'),t0=performance.now(),D=2500;
   const eo=x=>1-Math.pow(1-x,3),eb=x=>{const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},cl=x=>Math.max(0,Math.min(1,x));
   el.addEventListener('click',()=>el.remove());
