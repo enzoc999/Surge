@@ -3645,8 +3645,10 @@ function ssFlash(n1,n2){
   }catch(e){}
 }
 function fx(sel,cls,ms){try{const el=typeof sel==='string'?document.querySelector(sel):sel;if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),ms||600)}catch(e){}}
+let FIRST_ROUTE=true;
 function route(){
-  const h=location.hash.replace('#','');
+  let h=location.hash.replace('#','');
+  if(FIRST_ROUTE){FIRST_ROUTE=false;if(['seance','records','progres','plus'].includes(h)){h='accueil';try{history.replaceState(null,'',location.pathname+location.search+'#accueil')}catch(e){}}}
   const nt=['accueil','seance','records','progres','plus'].includes(h)?h:(S.active?'seance':'accueil');
   if(nt!==S.tab){S.exp=false;S.fm=null;S.det=false}
   S.tab=nt;
