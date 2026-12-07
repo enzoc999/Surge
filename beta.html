@@ -996,6 +996,37 @@ body.rm .hero-body svg,body.rm #restbar.low .time,body.rm #app.enter .tl,body.rm
 .homefold{display:flex;flex-direction:column;gap:12px}
 #phone .cal-ed{position:absolute;border-radius:42px}
 </style>
+<style id="beta3">
+/* carte séance plus compacte */
+.hero{padding:12px;gap:10px}
+.hero .t{font-size:34px}
+.hero-main{grid-template-columns:1fr 84px}
+.hero-txt{gap:6px}
+.hero .chip{font-size:11px;padding:1px 8px}
+.hero .sp{height:34px;font-size:15px;padding:0 12px}
+.hero .btn.xl{min-height:50px;font-size:17px}
+.hero .duoi{width:50px}
+.hero .detb{min-height:36px}
+.tcr{display:flex;align-items:center;gap:8px;min-width:0}
+.tcr .fl{flex:none}
+.tcr .bmr{flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.tcr .bmr::-webkit-scrollbar{display:none}
+.tcb{flex:none;white-space:nowrap;min-height:32px;padding:0 10px;font-size:13px}
+/* accueil : plus net et plus dense */
+.acth h1.greet{font-size:28px}
+.lvb{width:48px;height:48px}.lvb b{font-size:19px}
+.cta2{padding:12px 14px;gap:12px;border-radius:16px}
+.cta2 .ci{width:40px;height:40px;border-radius:12px}.cta2 .ci svg{width:22px;height:22px}
+.cta2 .ct b{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qa{grid-template-columns:repeat(4,1fr);gap:8px}
+.qab{flex-direction:column;justify-content:center;gap:6px;padding:10px 4px;min-height:64px;font-size:11.5px;text-align:center;line-height:1.15;border-radius:14px}
+.qab svg{width:22px;height:22px}
+.plc .pwd{max-width:36px;font-size:12px}
+.prw{padding:8px 12px;font-size:14px}.prw b{width:52px;white-space:nowrap}
+.prows{gap:4px}
+.sgrid.s3{gap:8px}.sgrid.s3 .tl{padding:10px 12px}.sgrid.s3 .tl b{font-size:22px}.sgrid.s3 .tl span{font-size:11px;line-height:1.25}
+.wkr .ring{width:56px;height:56px}.wkr .ring text{font-size:17px}
+</style>
 </head>
 <body>
 
@@ -2413,7 +2444,7 @@ function chainHtml(){
   const m=weekCounts(),cur=weekStart(Date.now()),ks=[cur];for(let i=1;i<8;i++)ks.unshift(prevWeek(ks[0]));
   const fl='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z"/></svg>';
   return '<div class="chain" role="img" aria-label="8 dernières semaines : '+ks.map(k=>(m.get(k)||0)>=3?'validée':'non validée').join(', ')+'">'+ks.map((k,i)=>{const n=m.get(k)||0,ok=n>=3,pk=i>0&&(m.get(ks[i-1])||0)>=3,isC=k===cur,d=new Date(k);
-    return '<div class="cn'+(ok?' ok':'')+(ok&&pk?' lk':'')+(isC?' cur':'')+'"><i>'+(ok?fl:(isC?n:''))+'</i><span>'+d.getDate()+'/'+(d.getMonth()+1)+'</span></div>'}).join('')+'</div><p class="sub" style="text-align:center">Un maillon = une semaine à 3 séances ou +.</p>'}
+    return '<div class="cn'+(ok?' ok':'')+(ok&&pk?' lk':'')+(isC?' cur':'')+'"><i>'+(ok?fl:(isC?n:''))+'</i><span>'+d.getDate()+'/'+(d.getMonth()+1)+'</span></div>'}).join('')+'</div>'}
 const SGP={};
 function sg(act,cur,opts,label,cls){
   const i=Math.max(0,opts.findIndex(o=>String(o[0])===String(cur)));
@@ -2532,15 +2563,15 @@ function viewAccueil(){
   const R=Object.values(buildRecords(S.sessions,true)).map(r=>({r,t:Math.max(r.maxKgTs||0,r.maxRepsTs||0)})).filter(x=>x.t>now-30*864e5).sort((a,b)=>b.t-a.t).slice(0,3);
   const b=balance(14),newsOpen=S.prefs.newsSeen!==APPV||S.newsOpen;
   const tl=(c,v,k)=>'<div class="tl" style="--c:'+c+'"><b>'+v+'</b><span>'+k+'</span></div>';
-  const A=S.active;
+  const A=S.active,n7=S.sessions.filter(x=>x.startedAt>now-7*864e5).length;
   const nxt=findProg(nextProgId()),date=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}),unseen=S.prefs.newsSeen!==APPV;
   const chat='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v-4H4z"/><path d="M12 8.2l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z" fill="currentColor" stroke="none"/></svg>';
   const dumb=gdI(GD_I.mass),spark=gdI(GD_I.tone);
   return '<header class="acth"><div><p class="fl">'+date+'</p><h1 class="disp greet">'+esc(greet)+'</h1><p class="sub" style="margin-top:4px">'+(last?'Dernière séance : '+esc(last.name.split(' - ')[0])+', '+ago(last.startedAt):'Ta première séance t’attend.')+'</p></div><div class="lvb" role="img" aria-label="Niveau '+lvH+', '+esc(lvTitle(lvH))+'"><b>'+lvH+'</b><span>NIV</span></div></header>'+
   (S.flash?'<p class="note">'+esc(S.flash)+'</p>':'')+
   '<a class="cta2" href="#seance"><span class="ci">'+dumb+'</span><span class="ct"><b>'+(A?'Reprendre la séance':'Aller à l’entraînement')+'</b><span class="sub">'+(A?esc(A.name.split(' - ')[0])+' en cours':'Prochaine : '+esc(nxt.name.split(' - ')[0])+' · ≈ '+estMin(nxt)+' min')+'</span></span><span class="fc" aria-hidden="true">›</span></a>'+
-  (typeof PL!=='undefined'&&PL&&S.prefs.plan?PL.card():calCard())+(unseen?'<section class="newsl"><button class="newsb" data-act="news" aria-expanded="'+!!S.newsOpen+'"><span>Nouveautés <small style="opacity:.5;font-weight:600">'+APPV+'</small></span>'+(unseen?'<span class="nb">NOUVEAU</span>':'')+'<span class="fc" aria-hidden="true">'+(S.newsOpen?'⌃':'›')+'</span></button>'+(S.newsOpen?'<ul>'+NEWS.map(n=>'<li><b>'+esc(n[0])+'</b> — '+esc(n[1])+'</li>').join('')+'</ul>':'')+'</section>':'')+'<div class="qa"><button class="qab" data-act="go-coach">'+chat+'<span>Ton coach</span></button><button class="qab" data-act="go-find">'+spark+'<span>Trouver ma séance</span></button><button class="qab" data-act="blank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Séance perso</span></button><button class="qab" data-act="duo-open">'+DUO_I+'<span>Séance à deux</span></button></div>'+(S.duo?duoCard():'')+'<div class="sgrid s3">'+tl(MUSCLES.Quadriceps,m30,'ces 30 jours')+tl(MUSCLES.Deltoids,vol>=1000?fmt(vol/1000)+' t':nf0.format(vol)+' kg','soulevés au total')+tl(MUSCLES.Abdominaux,R.length?R.length+(R.length>2?'+':''):'0','records ces 30 jours')+'</div>'+'<section class="card stack"><div class="wkr"><svg class="ring" viewBox="0 0 64 64" role="img" aria-label="'+wk.cnt+' séances sur '+WEEK_GOAL+' cette semaine"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--grid,#2a1a1e)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="'+(wk.cnt>=WEEK_GOAL?'var(--ye)':'var(--accent)')+'" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+(Math.min(1,wk.cnt/WEEK_GOAL)*163.4).toFixed(1)+' 163.4" transform="rotate(-90 32 32)"/><text x="32" y="39">'+wk.cnt+'/'+WEEK_GOAL+'</text></svg>'+
-   '<div class="stack" style="gap:4px"><div class="fh"><h2>Série en cours</h2>'+(stk?'<span class="flame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z"/></svg>'+stk+'</span>':'')+'</div><span class="sub">'+wk.cnt+(wk.cnt>1?' séances':' séance')+' sur '+WEEK_GOAL+' cette semaine</span><span class="sub">'+(stk?stk+(stk>1?' semaines':' semaine')+' d’affilée à 3 séances ou plus':'Vise 3 séances par semaine pour lancer une série.')+'</span></div></div>'+chainHtml()+'</section>'+(R.length?'<section class="card stack"><div class="fh"><h2>Derniers records</h2><a class="link" href="#records">Voir tout</a></div>'+R.map(x=>{const r=x.r;return '<div class="rrow" style="--m:'+(MUSCLES[r.muscle]||'var(--accent)')+'"><div><b>'+esc(r.name)+'</b></div><span class="sub">'+(r.bw&&!(r.maxKg>0)?r.maxReps+' '+unitOf(r.name):fmt(r.maxKg)+' kg × '+r.maxKgReps)+' · '+ago(x.t)+'</span></div>'}).join('')+'</section>':'')+'<button class="detb morehome" data-act="home-more" aria-expanded="'+!!S.homeMore+'"><span>'+(S.homeMore?'Masquer':'Plus de détails')+'</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+(S.homeMore?'<div class="homefold">'+(unseen?'':'<section class="newsl"><button class="newsb" data-act="news" aria-expanded="'+!!S.newsOpen+'"><span>Nouveautés <small style="opacity:.5;font-weight:600">'+APPV+'</small></span>'+(unseen?'<span class="nb">NOUVEAU</span>':'')+'<span class="fc" aria-hidden="true">'+(S.newsOpen?'⌃':'›')+'</span></button>'+(S.newsOpen?'<ul>'+NEWS.map(n=>'<li><b>'+esc(n[0])+'</b> — '+esc(n[1])+'</li>').join('')+'</ul>':'')+'</section>')+(b.has&&b.low.length?'<section class="card stack"><div class="fh"><h2>À travailler</h2><a class="link" href="#records">Équilibre</a></div><div class="bmr">'+b.low.slice(0,5).map(m=>'<span class="chip" style="--m:'+MUSCLES[m]+'">'+esc(m)+'</span>').join('')+'</div><button class="btn ghost block" data-act="go-bal">Séances pour ces muscles</button></section>':'')+'<h2 class="sech">Ta progression</h2>'+levelCard(rk)+questCard()+bilanCard()+cycleCard()+goalsHome()+'</div>':'')}
+  (typeof PL!=='undefined'&&PL&&S.prefs.plan?PL.card():calCard())+(unseen?'<section class="newsl"><button class="newsb" data-act="news" aria-expanded="'+!!S.newsOpen+'"><span>Nouveautés <small style="opacity:.5;font-weight:600">'+APPV+'</small></span>'+(unseen?'<span class="nb">NOUVEAU</span>':'')+'<span class="fc" aria-hidden="true">'+(S.newsOpen?'⌃':'›')+'</span></button>'+(S.newsOpen?'<ul>'+NEWS.map(n=>'<li><b>'+esc(n[0])+'</b> — '+esc(n[1])+'</li>').join('')+'</ul>':'')+'</section>':'')+'<div class="qa"><button class="qab" data-act="go-coach">'+chat+'<span>Ton coach</span></button><button class="qab" data-act="go-find">'+spark+'<span>Trouver ma séance</span></button><button class="qab" data-act="blank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Séance perso</span></button><button class="qab" data-act="duo-open">'+DUO_I+'<span>Séance à deux</span></button></div>'+(S.duo?duoCard():'')+'<div class="sgrid s3">'+tl(MUSCLES.Quadriceps,m30,'ces 30 jours')+tl(MUSCLES.Deltoids,vol>=1000?fmt(vol/1000)+' t':nf0.format(vol)+' kg','soulevés au total')+tl(MUSCLES.Abdominaux,R.length?R.length+(R.length>2?'+':''):'0','records ces 30 jours')+'</div>'+'<section class="card stack"><div class="wkr"><svg class="ring" viewBox="0 0 64 64" role="img" aria-label="'+wk.cnt+' séances sur '+WEEK_GOAL+' cette semaine"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--grid,#2a1a1e)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="'+(n7>=WEEK_GOAL?'var(--ye)':'var(--accent)')+'" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+(Math.min(1,n7/WEEK_GOAL)*163.4).toFixed(1)+' 163.4" transform="rotate(-90 32 32)"/><text x="32" y="39">'+n7+'/'+WEEK_GOAL+'</text></svg>'+
+   '<div class="stack" style="gap:4px"><div class="fh"><h2>Cette semaine</h2>'+(stk?'<span class="flame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z"/></svg>'+stk+'</span>':'')+'</div><span class="sub">'+(n7?n7+(n7>1?' séances':' séance')+' ces 7 derniers jours':'Ta prochaine séance relance la série')+'</span>'+(stk?'<span class="sub">'+stk+(stk>1?' semaines':' semaine')+' d’affilée</span>':(last?'<span class="sub">Dernière séance '+ago(last.startedAt)+'</span>':''))+'</div></div>'+chainHtml()+'</section>'+(R.length?'<section class="card stack"><div class="fh"><h2>Derniers records</h2><a class="link" href="#records">Voir tout</a></div>'+R.map(x=>{const r=x.r;return '<div class="rrow" style="--m:'+(MUSCLES[r.muscle]||'var(--accent)')+'"><div><b>'+esc(r.name)+'</b></div><span class="sub">'+(r.bw&&!(r.maxKg>0)?r.maxReps+' '+unitOf(r.name):fmt(r.maxKg)+' kg × '+r.maxKgReps)+' · '+ago(x.t)+'</span></div>'}).join('')+'</section>':'')+'<button class="detb morehome" data-act="home-more" aria-expanded="'+!!S.homeMore+'"><span>'+(S.homeMore?'Masquer':'Plus de détails')+'</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+(S.homeMore?'<div class="homefold">'+(unseen?'':'<section class="newsl"><button class="newsb" data-act="news" aria-expanded="'+!!S.newsOpen+'"><span>Nouveautés <small style="opacity:.5;font-weight:600">'+APPV+'</small></span>'+(unseen?'<span class="nb">NOUVEAU</span>':'')+'<span class="fc" aria-hidden="true">'+(S.newsOpen?'⌃':'›')+'</span></button>'+(S.newsOpen?'<ul>'+NEWS.map(n=>'<li><b>'+esc(n[0])+'</b> — '+esc(n[1])+'</li>').join('')+'</ul>':'')+'</section>')+(b.has&&b.low.length?'<section class="card stack"><div class="fh"><h2>À travailler</h2><a class="link" href="#records">Équilibre</a></div><div class="bmr">'+b.low.slice(0,5).map(m=>'<span class="chip" style="--m:'+MUSCLES[m]+'">'+esc(m)+'</span>').join('')+'</div><button class="btn ghost block" data-act="go-bal">Séances pour ces muscles</button></section>':'')+'<h2 class="sech">Ta progression</h2>'+levelCard(rk)+questCard()+bilanCard()+cycleCard()+goalsHome()+'</div>':'')}
 
 
 /* ---- calendrier de la semaine pour le programme sans quiz : on choisit les jours, les séances s'enchaînent seules ---- */
