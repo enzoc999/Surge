@@ -1852,10 +1852,10 @@ async function initDb(){
       if(snap.metadata.fromCache&&snap.empty)return;
       const arr=dosFix(snap.docs.map(d=>d.data()).filter(x=>x&&x.exercises));
       arr.sort((a,b)=>b.startedAt-a.startedAt);
-      S.sessions=arr;ls.set('wk_sessions',arr);
+      S.sessions=arr;S.sessLoaded=true;ls.set('wk_sessions',arr);
       if(!snap.metadata.fromCache){S.dbState='ok';clearTimeout(slow);if(S.prefs.migr!=='r1'&&S.prefsLoaded)migrateReal()}
       softRender();
-    },()=>{S.dbState='local';clearTimeout(slow);softRender()});
+    },()=>{S.dbState='local';S.sessLoaded=true;clearTimeout(slow);softRender()});
     const pd=await db.doc('state/prefs').get();
     if(pd.exists){const d=pd.data()||{};
       if(d.restSec!=null&&!S.prefs.restSec)S.prefs.restSec=d.restSec;
@@ -1886,7 +1886,7 @@ async function initDb(){
     if(ad.exists){const r=(ad.data()||{}).data;
       if(r&&r.exercises&&(!S.active||(r.updatedAt||0)>(S.active.updatedAt||0))){dosFix([{exercises:r.exercises}]);S.active=normActive(r);ls.set('wk_active',r);S.openEx=firstOpen()}}
     S.prefsLoaded=true;if(S.dbState==='ok')migrateReal();
-    try{if(!S.guest&&!localStorage.getItem('wk_intro')&&!S.prefs.intro&&!S.prefs.progSet&&!S.sessions.length)await introFlow(true)}catch(e){}
+    try{for(let w=0;w<80&&!S.sessLoaded;w++)await new Promise(r=>setTimeout(r,100));if(!S.guest&&S.dbState==='ok'&&!localStorage.getItem('wk_intro')&&!S.prefs.intro&&!S.prefs.progSet&&!S.sessions.length)await introFlow(true)}catch(e){}
     try{const iv=JSON.parse(localStorage.getItem('wk_intro')||'null');if(iv){if(iv.name&&!S.prefs.name)S.prefs.name=iv.name;S.prefs.intro=iv;if(!S.prefs.progSet&&!S.sessions.length&&iv.goal&&iv.sel&&iv.sel.length){S.prefs.plan=PL.gen(iv.goal,iv.lv||'d',iv.sel);S.prefs.progSet='plan';S.prefs.migr='r1';S.needProg=false;setTimeout(()=>{try{splash()}catch(e){}},300)}savePrefs();localStorage.removeItem('wk_intro')}}catch(e){}
     if(!S.prefs.progSet&&!S.sessions.length)S.needProg=true;
     softRender();
