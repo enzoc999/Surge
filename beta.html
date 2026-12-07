@@ -1305,7 +1305,19 @@ function mkEx(m,n,f,nsets,rg,rs,tp){
   const e={muscle:m,name:n,forme:f,rest:S.prefs.rest[n]||(rs!=null?rs:REST[kind]),sets:prefill(n,f,kind,nsets,rg||null).map(r=>({kg:r.kg,k0:r.kg,reps:r.reps,rpe:'',done:false}))};
   if(rg)e.rg=rg;if(tp)e.tip=tp;if(kind==='cardio'){const c=lastCp(name);if(c)e.cp=Object.assign({},c)}return e;
 }
-const nextProgId=()=>{const cn=(typeof calNext==='function'&&!S.prefs.plan)?calNext():null;if(cn)return cn;if(typeof PL!=='undefined'&&PL&&S.prefs.plan){const x=PL.next();if(x)return x}const l=S.sessions.find(q=>PROG.some(p=>p.id===q.prog));if(!l)return PROG[0].id;const i=PROG.findIndex(p=>p.id===l.prog);return PROG[(i+1)%PROG.length].id};
+/* retrouve à quelle séance du programme correspond une séance enregistrée (programme, nom, ou exercices faits) */
+function sessProgId(q){
+  if(!q)return null;
+  if(q.prog&&PROG.some(p=>p.id===q.prog))return q.prog;
+  const nm=String(q.name||'').split(' - ')[0].trim().toLowerCase();
+  if(nm){const p=PROG.find(p=>p.name.split(' - ')[0].trim().toLowerCase()===nm);if(p)return p.id}
+  const ex=(q.exercises||[]).map(e=>String(e.name||'').trim().toLowerCase()).filter(Boolean);
+  if(ex.length<2)return null;
+  let best=null,bm=0;
+  PROG.forEach(p=>{const pn=new Set(p.ex.map(x=>String(x[1]).trim().toLowerCase()));const m=ex.filter(n=>pn.has(n)).length;if(m>bm){bm=m;best=p.id}});
+  return best&&bm>=2&&bm/ex.length>=0.6?best:null;
+}
+const nextProgId=()=>{const cn=(typeof calNext==='function'&&!S.prefs.plan)?calNext():null;if(cn)return cn;if(typeof PL!=='undefined'&&PL&&S.prefs.plan){const x=PL.next();if(x)return x}let gi=-1;for(const q of S.sessions){const g=sessProgId(q);if(g){gi=PROG.findIndex(p=>p.id===g);break}}if(gi<0)return PROG[0].id;return PROG[(gi+1)%PROG.length].id};
 const estMin=p=>p.t||Math.round(p.ex.reduce((a,[m,n,f,k])=>a+k*((S.prefs.rest[n]||REST[kindOf(n,m)])+40),0)/60/5)*5;
 function sessionMsg(id){
   const l=S.sessions.find(s=>s.prog===id);
