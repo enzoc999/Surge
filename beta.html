@@ -994,6 +994,7 @@ body.rm .hero-body svg,body.rm #restbar.low .time,body.rm #app.enter .tl,body.rm
 /* accueil allégé */
 .sgrid.s3{grid-template-columns:repeat(3,1fr)}.sgrid.s3 .tl b{font-size:26px;white-space:nowrap}
 .homefold{display:flex;flex-direction:column;gap:12px}
+#phone .cal-ed{position:absolute;border-radius:42px}
 </style>
 </head>
 <body>
@@ -2549,6 +2550,7 @@ function calCard(){
 }
 (()=>{
   let ed=null,sel=null;
+  const host=()=>document.getElementById('phone')||document.body;
   const close=()=>{if(ed){ed.remove();ed=null}};
   const paint=()=>{
     const sl=calSlots();
@@ -2562,18 +2564,33 @@ function calCard(){
     }
   };
   const save=()=>{const n=Object.keys(calSlots()).length;if(n)WEEK_GOAL=n;savePrefs()};
+  const ensure=()=>{if(!ed){ed=document.createElement('div');ed.id='plan-ed';ed.className='cal-ed';host().appendChild(ed);
+    ed.addEventListener('click',onEd)}};
+  const fail=er=>{try{if(ed){const b=ed.querySelector('.pe-b');if(b){const p=document.createElement('p');p.className='sub';p.style.color='var(--ye)';p.textContent='Erreur : '+(er&&er.message||er);b.prepend(p)}}}catch(e){}};
+  function onEd(e){
+    const t=e.target.closest&&e.target.closest('[data-cal]');if(!t)return;
+    e.stopPropagation();
+    const a=t.dataset.cal;
+    try{
+      if(a==='day'){sel=+t.dataset.d;paint();return}
+      if(a==='close'){close();render();return}
+      if(a==='back'){sel=null;paint();return}
+      if(a==='pick'||a==='rest'){
+        const c=S.prefs.cal=S.prefs.cal||{slots:{}};c.slots=c.slots||{};
+        if(a==='pick')c.slots[sel]=t.dataset.id;else delete c.slots[sel];
+        c.u=Date.now();sel=null;paint();
+        try{save()}catch(x){}
+        render()}
+    }catch(er){fail(er)}
+  }
   document.addEventListener('click',e=>{
+    if(ed&&ed.contains(e.target))return;
     const t=e.target.closest&&e.target.closest('[data-cal]');if(!t)return;
     const a=t.dataset.cal;
-    if(a==='open'){sel=null;if(!ed){ed=document.createElement('div');ed.id='plan-ed';document.body.appendChild(ed)}paint();return}
-    if(a==='day'){sel=+t.dataset.d;if(!ed){ed=document.createElement('div');ed.id='plan-ed';document.body.appendChild(ed)}paint();return}
-    if(!ed)return;
-    if(a==='close'){close();render();return}
-    if(a==='back'){sel=null;paint();return}
-    if(a==='pick'||a==='rest'){
-      const c=S.prefs.cal=S.prefs.cal||{slots:{}};c.slots=c.slots||{};
-      if(a==='pick')c.slots[sel]=t.dataset.id;else delete c.slots[sel];
-      c.u=Date.now();save();sel=null;paint();render()}
+    try{
+      if(a==='open'){sel=null;ensure();paint()}
+      else if(a==='day'){sel=+t.dataset.d;ensure();paint()}
+    }catch(er){ensure();fail(er)}
   });
 })();
 
