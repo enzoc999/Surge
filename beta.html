@@ -980,22 +980,6 @@ body.rm .hero-body svg,body.rm #restbar.low .time,body.rm #app.enter .tl,body.rm
 .pe-list button.cur{border-color:var(--accent)}
 </style>
 <meta name="robots" content="noindex">
-<style id="polish">
-/* beta — polissage : surfaces plates, étiquettes en casse normale, pas de halo */
-.hero,.finder,.scard.best,.sgrid .tl,.news,.coach,.obc{background:var(--surface)!important;box-shadow:none!important}
-.hero,.news,.coach,.obc{border-color:var(--line)!important}
-.finder,.scard.best{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))!important}
-.cta2{background:var(--accent)!important}
-.xpbar i{background:var(--accent)!important}
-#auth,#intro{background:var(--bg)!important}
-#bgfx,#splash .gl{display:none!important}
-.btn.xl{box-shadow:none!important}
-#splash i{box-shadow:none!important}
-.hero-body svg{animation:none!important}
-h2,.mono,.succ,.acc-h,.bwrow,.sss,.sets-h,.fl,.big .k,.mchip,.zone-h,.blbl,#restbar .lbl,.vs .k,.rt,.rct,.sech,.badge,.aor,.ikick,.pe-k,.lock-t,.hc .hd span{text-transform:none!important;letter-spacing:.01em!important}
-h2{font-size:14px;font-weight:600}
-.succ{font-size:13px}
-</style>
 </head>
 <body>
 
@@ -2020,7 +2004,7 @@ function paintRest(){
     show(rest.over?'rest-skip':'isl-toggle');runC.hidden=false;idleC.hidden=true;
     el.classList.toggle('work',!!rest.work);if(rest.work)el.classList.add('open');
     const left=Math.max(0,Math.ceil((rest.end-Date.now())/1000));
-    $('#rb-time').textContent=rest.over?'Go':mmss(left);
+    $('#rb-time').textContent=rest.over?'Go !':mmss(left);
     ico.textContent=rest.over?'!':'●';
     $('#rb-lbl').textContent=rest.over?'Repos terminé':rest.label;
     const skb=$('#rb-run button[data-act="rest-skip"]');if(skb)skb.textContent=rest.work?'Fini':'Stop';
