@@ -1166,6 +1166,21 @@ h2{color:var(--accent)!important;letter-spacing:.16em!important;font-size:12px!i
 .gdw>.btn.block:not(.ghost){position:sticky;bottom:calc(var(--tabh,72px) + 14px);z-index:5}
 body.rm .gdw *,body.rm .gdw *::after{animation:none!important;transition:none!important}
 </style>
+<style id="beta9">
+.gdw.leaving>*:not(:first-child){animation:gdOut .24s cubic-bezier(.5,0,.9,.4) both!important}
+.gdw.leaving>*:nth-child(3){animation-delay:30ms!important}.gdw.leaving>*:nth-child(4){animation-delay:60ms!important}.gdw.leaving>*:nth-child(5){animation-delay:90ms!important}
+@keyframes gdOut{to{opacity:0;transform:translateX(-26px) scale(.98)}}
+.gdw.leaving .gdt,.gdw.leaving .gdm{animation:none!important}
+.eqw{display:flex;flex-direction:column;gap:14px}
+.eqg{display:flex;flex-direction:column;gap:8px}
+.eqg .fl{font-size:11px;letter-spacing:.16em;color:var(--ink-3);text-transform:uppercase}
+.eqo{display:flex;flex-direction:column;gap:8px}
+.eqo input{width:100%;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.35);color:var(--ink);font:inherit;box-sizing:border-box}
+.eqc.just{animation:gdPick .4s cubic-bezier(.2,.9,.25,1.3)}
+.gdw.enter .eqg{animation:gdTile .55s cubic-bezier(.2,.9,.25,1.1) both}
+.gdw.enter .eqg:nth-child(2){animation-delay:70ms}.gdw.enter .eqg:nth-child(3){animation-delay:140ms}.gdw.enter .eqg:nth-child(4){animation-delay:210ms}.gdw.enter .eqg:nth-child(5){animation-delay:280ms}
+body.rm .gdw.leaving *{animation:none!important}
+</style>
 </head>
 <body>
 
@@ -1582,7 +1597,7 @@ function persistActive(){
 function savePrefs(){
   ls.set('wk_prefs',S.prefs);
   clearTimeout(prefT);
-  prefT=setTimeout(()=>{if(!S.db)return;const p={ach:S.prefs.ach||[],prCount:S.prefs.prCount||0,goals:S.prefs.goals||[],bar:S.prefs.bar||{},rest:S.prefs.rest,restSec:S.prefs.restSec||0,warmType:S.prefs.warmType||'Marche',warmMin:S.prefs.warmMin||10,warmOn:S.prefs.warmOn!==false,gender:S.prefs.gender||'m',restAuto:S.prefs.restAuto!==false,thumb:!!S.prefs.thumb,cycle:S.prefs.cycle||null,theme:S.themeDraft?JSON.parse(S.themeDraft.prev):(S.prefs.theme||null),synced:S.prefs.synced,bw:S.prefs.bw,bwAt:S.prefs.bwAt||0,bwLog:S.prefs.bwLog||[],progSet:S.prefs.progSet||null,migr:S.prefs.migr||null,name:S.prefs.name||null,profile:S.prefs.profile||null,custom:S.prefs.custom||[],newsSeen:S.prefs.newsSeen||null,unitOv:S.prefs.unitOv||null,intro:S.prefs.intro||null,plan:S.prefs.plan||null,cal:S.prefs.cal||null,equip:Array.isArray(S.prefs.equip)?S.prefs.equip:null};dbq(()=>S.db.doc('state/prefs').set(p))},700);
+  prefT=setTimeout(()=>{if(!S.db)return;const p={ach:S.prefs.ach||[],prCount:S.prefs.prCount||0,goals:S.prefs.goals||[],bar:S.prefs.bar||{},rest:S.prefs.rest,restSec:S.prefs.restSec||0,warmType:S.prefs.warmType||'Marche',warmMin:S.prefs.warmMin||10,warmOn:S.prefs.warmOn!==false,gender:S.prefs.gender||'m',restAuto:S.prefs.restAuto!==false,thumb:!!S.prefs.thumb,cycle:S.prefs.cycle||null,theme:S.themeDraft?JSON.parse(S.themeDraft.prev):(S.prefs.theme||null),synced:S.prefs.synced,bw:S.prefs.bw,bwAt:S.prefs.bwAt||0,bwLog:S.prefs.bwLog||[],progSet:S.prefs.progSet||null,migr:S.prefs.migr||null,name:S.prefs.name||null,profile:S.prefs.profile||null,custom:S.prefs.custom||[],newsSeen:S.prefs.newsSeen||null,unitOv:S.prefs.unitOv||null,intro:S.prefs.intro||null,plan:S.prefs.plan||null,cal:S.prefs.cal||null,equip:Array.isArray(S.prefs.equip)?S.prefs.equip:null,equipOther:S.prefs.equipOther||''};dbq(()=>S.db.doc('state/prefs').set(p))},700);
 }
 function introFlow(post){
   return new Promise(res=>{
@@ -2062,6 +2077,7 @@ async function initDb(){
       if(d.plan&&d.plan.days&&(!S.prefs.plan||(d.plan.u||0)>(S.prefs.plan.u||0)))S.prefs.plan=d.plan;
       if(d.progSet&&!S.prefs.progSet)S.prefs.progSet=d.progSet;
       if(Array.isArray(d.equip)&&!Array.isArray(S.prefs.equip))S.prefs.equip=d.equip;
+      if(d.equipOther&&!S.prefs.equipOther)S.prefs.equipOther=d.equipOther;
       if(d.cal&&!S.prefs.cal){S.prefs.cal=d.cal;const n=(d.cal.days||[]).length;if(n)WEEK_GOAL=n}
       if(d.migr&&!S.prefs.migr)S.prefs.migr=d.migr;
       if(Array.isArray(d.bwLog)){const m=new Map();[...d.bwLog,...(S.prefs.bwLog||[])].forEach(x=>{if(x&&x.t&&x.v)m.set(day0(x.t),x)});S.prefs.bwLog=[...m.values()].sort((a,b)=>a.t-b.t)}
@@ -2603,9 +2619,27 @@ const GD_TIMES=[['25','Court','≈ 25 min',[0,30]],['40','Moyen','≈ 40 min',[3
 const GD_LV=[['d','Débutant','Je découvre'],['i','Intermédiaire','Je m’entraîne déjà'],['a','Avancé','Je maîtrise les bases']];
 const GD_PL=[['salle','Salle','Machines et barres'],['maison','Maison','Haltères, élastiques, poids du corps'],['ext','Dehors','Sans matériel, barre de traction']];
 const GD_PLM={salle:['salle'],maison:['maison','halteres','elastiques','sans-materiel'],ext:['exterieur','sans-materiel']};
-const GD_EQ=[['halteres','Haltères','Fixes ou réglables'],['elastiques','Élastiques','Bandes de résistance'],['barre','Barre','Avec des disques']];
+const EQ_GRP=[
+ ['Poids libres',[['halteres','Haltères, poids réglables'],['barre','Barre et disques'],['kettlebell','Kettlebell'],['lest','Gilet ou poids lestés']]],
+ ['Bancs et barres',[['banc','Banc'],['traction','Barre de traction'],['dips','Barre de dips, parallettes'],['step','Step, box']]],
+ ['Élastiques et suspension',[['elastiques','Élastiques, bandes'],['trx','TRX, sangles'],['anneaux','Anneaux']]],
+ ['Sol et cardio',[['tapis','Tapis de sol'],['cardio','Vélo, rameur, tapis de course'],['corde','Corde à sauter'],['swiss','Swiss ball'],['roue','Roue abdos'],['foam','Rouleau de massage']]]];
+const GD_EQ=[].concat(...EQ_GRP.map(g=>g[1]));
+function exNeed(e){const n=e[1]||'',t=e[2]||'',all=[],any=[];
+  if(/^(Rameur|Vélo|Tapis)/i.test(n))all.push('cardio');
+  else if(t==='Machine'||t==='Poulie'||t==='Smith')all.push('machine');
+  else if(t==='Barre')all.push('barre');
+  else if(t==='Haltères'){all.push('halteres');if(/couché|incliné/i.test(n))all.push('banc')}
+  if(/australien|surélevée/i.test(n))any.push('traction','trx','anneaux');
+  else if(/traction|pull-ups|suspendu|suspension|human flag/i.test(n))all.push('traction');
+  if(/^Dips/i.test(n)){if(/banc/i.test(n))any.push('banc','step');else any.push('dips','banc','step')}
+  if(/élastique/i.test(n))all.push('elastiques');
+  if(/corde à sauter/i.test(n))all.push('corde');
+  if(/rouleau/i.test(n))all.push('foam');
+  return{all,any}}
+function eqChips(sel,act,none){return EQ_GRP.map(([g,items])=>'<div class="eqg"><span class="fl">'+g+'</span><div class="bmr">'+items.map(([v,t])=>'<button class="gdm eqc'+(S._gdJust===v?' just':'')+'" data-act="'+act+'" data-v="'+v+'" aria-pressed="'+sel.includes(v)+'">'+esc(t)+'</button>').join('')+'</div></div>').join('')+'<div class="eqg"><div class="bmr"><button class="gdm eqc" data-act="'+act+'" data-v="none" aria-pressed="'+none+'">Rien, poids du corps</button></div></div><label class="eqo"><span class="fl">Autre matériel</span><input id="eqother" type="text" maxlength="160" placeholder="Ex. : sac de sable, TRX maison…" value="'+esc(S.prefs.equipOther||'')+'"></label>'}
 const GD_GEAR=['halteres','elastiques','barre','poulie','machine'];
-const eqLabel=a=>!Array.isArray(a)?'':a.length?a.map(v=>(GD_EQ.find(x=>x[0]===v)||[])[1]).filter(Boolean).join(', '):'Poids du corps';
+const eqLabel=a=>{if(!Array.isArray(a))return '';if(!a.length)return 'Poids du corps';const n=a.map(v=>(GD_EQ.find(x=>x[0]===v)||[])[1]).filter(Boolean);return n.slice(0,3).join(', ')+(n.length>3?' +'+(n.length-3):'')};
 const goalsOf=G=>Array.isArray(G.goals)?G.goals:(G.goal?[G.goal]:[]);
 function gdSteps(G){const gs=goalsOf(G),st=[['goal','Ton objectif',()=>gs.map(g=>(GD_GOALS.find(x=>x[0]===g)||[])[1]).filter(Boolean).join(' + ')]];
   if(gs.includes('muscle'))st.push(['mu','Quels muscles',()=>(G.mu||[]).join(', ')]);
@@ -2615,7 +2649,7 @@ const gdDone=(G,k)=>k==='mu'?!!(G.mu&&G.mu.length&&G.muOk):k==='goal'?!!(goalsOf
 function gdFind(G){
   const b=balance(14),gs=goalsOf(G),gl=gs.filter(g=>g!=='muscle'),objs=gl.map(g=>({g,n:(GD_GOALS.find(x=>x[0]===g)||[])[1],o:(GD_GOALS.find(x=>x[0]===g)||[])[3]||[]})),tm=(GD_TIMES.find(x=>x[0]===G.time)||[])[3],pl=GD_PLM[G.place]||['salle'];
   const tg=gs.includes('muscle')?(G.mu||[]):[],recent={},eq=S.prefs.equip;S.sessions.forEach(x=>{if(x.startedAt>Date.now()-10*864e5)recent[x.prog]=1});
-  const homeOk=q=>{const mt=q.mt||['salle'];if(Array.isArray(eq)){if(mt.filter(m=>GD_GEAR.includes(m)).some(m=>!eq.includes(m)))return false;return mt.some(m=>['maison','sans-materiel','halteres','elastiques','barre'].includes(m))}return mt.some(m=>pl.includes(m))};
+  const homeOk=q=>{const mt=q.mt||['salle'];if(Array.isArray(eq))return q.x.every(e=>{const n=exNeed(e);return n.all.every(v=>eq.includes(v))&&(!n.any.length||n.any.some(v=>eq.includes(v)))});return mt.some(m=>pl.includes(m))};
   const out=[];
   LIBF.forEach(f=>f.s.forEach(q=>{
     if(G.place==='maison'?!homeOk(q):!(q.mt||['salle']).some(m=>pl.includes(m)))return;
@@ -2656,7 +2690,7 @@ function gdSection(){
     let tiles;
     if(k==='goal')tiles=GD_GOALS.map(x=>[x[0],x[1],x[2]]);else if(k==='time')tiles=GD_TIMES.map(x=>[x[0],x[1],x[2]]);else if(k==='lvl')tiles=GD_LV;else if(k==='place')tiles=GD_PL;
     if(k==='goal'){const gs=goalsOf(G);o+='<h3 class="gdh">'+GD_Q.goal+'</h3><p class="sub">Tu peux en choisir plusieurs, jusqu’à trois.</p><div class="gdg">'+GD_GOALS.map(([v,t,sb],i)=>'<button class="gdt'+(S._gdJust===v?' just':'')+'" style="--i:'+i+'" data-act="gd-goal" data-v="'+v+'" aria-pressed="'+gs.includes(v)+'"><span class="ic">'+gdI(GD_I[v]||'')+'</span><b>'+esc(t)+'</b><span class="sub">'+esc(sb)+'</span></button>').join('')+'</div><button class="btn block" data-act="gd-gok"'+(gs.length?'':' disabled')+'>Continuer'+(gs.length>1?' ('+gs.length+' choix)':'')+'</button>'}
-    else if(k==='eq'){const cur=G.eqTmp||(Array.isArray(S.prefs.equip)?S.prefs.equip.slice():[]);o+='<h3 class="gdh">Quel matériel as-tu à la maison ?</h3><p class="sub">Coche ce que tu possèdes. On s’en souvient pour la prochaine fois, tu peux le modifier dans Plus.</p><div class="gdg">'+GD_EQ.map(([v,t,sb],i)=>'<button class="gdt'+(S._gdJust===v?' just':'')+'" style="--i:'+i+'" data-act="gd-eq" data-v="'+v+'" aria-pressed="'+cur.includes(v)+'"><span class="ic">'+gdI(GD_I[v]||GD_I.mass)+'</span><b>'+esc(t)+'</b><span class="sub">'+esc(sb)+'</span></button>').join('')+'<button class="gdt'+(S._gdJust==='none'?' just':'')+'" style="--i:3" data-act="gd-eq" data-v="none" aria-pressed="'+(G.eqNone===true)+'"><span class="ic">'+gdI(GD_I.start)+'</span><b>Rien de tout ça</b><span class="sub">Poids du corps</span></button></div><button class="btn block" data-act="gd-eqok"'+((cur.length||G.eqNone)?'':' disabled')+'>Enregistrer et continuer</button>'}
+    else if(k==='eq'){const cur=G.eqTmp||(Array.isArray(S.prefs.equip)?S.prefs.equip.slice():[]);o+='<h3 class="gdh">Quel matériel as-tu à la maison ?</h3><p class="sub">Coche tout ce que tu possèdes. On s’en souvient pour la prochaine fois, tu peux le modifier dans Plus.</p><div class="eqw">'+eqChips(cur,'gd-eq',G.eqNone===true)+'</div><button class="btn block" data-act="gd-eqok"'+((cur.length||G.eqNone)?'':' disabled')+'>Enregistrer et continuer</button>'}
     else if(k==='mu')o+='<h3 class="gdh">'+GD_Q.mu+'</h3><p class="sub">Choisis-en jusqu’à trois.</p><div class="bmr">'+Object.keys(MUSCLES).map(m=>'<button class="gdm" style="--m:'+MUSCLES[m]+'" data-act="gd-mu" data-m="'+esc(m)+'" aria-pressed="'+!!(G.mu||[]).includes(m)+'">'+esc(m)+'</button>').join('')+'</div><button class="btn block" data-act="gd-mok"'+((G.mu||[]).length?'':' disabled')+'>Continuer</button>';
     else o+='<h3 class="gdh">'+GD_Q[k]+'</h3><div class="gdg">'+tiles.map(([v,t,sb],i)=>'<button class="gdt'+(S._gdJust===v?' just':'')+'" style="--i:'+i+'" data-act="gd" data-k="'+k+'" data-v="'+v+'" aria-pressed="'+(G[k]===v)+'"><span class="ic">'+gdI(GD_I[v]||'')+'</span><b>'+esc(t)+'</b><span class="sub">'+esc(sb)+'</span></button>').join('')+'</div>'});
   let prog='';
@@ -3569,7 +3603,7 @@ function viewPlus(){
   accSec('ach','Succès',achPlus(),have+' / '+ACH.length)+
   '<h2 class="grp">Entraînement</h2>'+
   accSec('train','Séance','<div class="stack"><div class="row" style="justify-content:space-between;gap:10px"><span>Repos automatique après chaque série</span><button class="btn ghost sm" data-act="restauto" aria-pressed="'+(S.prefs.restAuto!==false)+'">'+(S.prefs.restAuto!==false?'Activé':'Désactivé')+'</button></div><div class="row" style="justify-content:space-between;gap:10px"><span>Mode pouce (grosses touches)</span><button class="btn ghost sm" data-act="thumb" aria-pressed="'+!!S.prefs.thumb+'">'+(S.prefs.thumb?'Activé':'Désactivé')+'</button></div></div>')+
-  accSec('equip','Matériel à la maison','<div class="stack"><p class="sub">Sert à « Trouver ma séance » quand tu choisis Maison : on ne te propose que des séances faisables avec ton matériel.</p><div class="bmr">'+GD_EQ.map(([v,t])=>'<button class="gdm eqc" data-act="eq-tog" data-v="'+v+'" aria-pressed="'+(Array.isArray(S.prefs.equip)&&S.prefs.equip.includes(v))+'">'+esc(t)+'</button>').join('')+'<button class="gdm eqc" data-act="eq-tog" data-v="none" aria-pressed="'+(Array.isArray(S.prefs.equip)&&!S.prefs.equip.length)+'">Rien, poids du corps</button></div></div>',Array.isArray(S.prefs.equip)?(S.prefs.equip.length?String(S.prefs.equip.length):'Aucun'):'À régler')+
+  accSec('equip','Matériel à la maison','<div class="stack"><p class="sub">Sert à « Trouver ma séance » quand tu choisis Maison : on ne te propose que des séances faisables avec ton matériel.</p>'+eqChips(Array.isArray(S.prefs.equip)?S.prefs.equip:[],'eq-tog',Array.isArray(S.prefs.equip)&&!S.prefs.equip.length)+'</div>',Array.isArray(S.prefs.equip)?(S.prefs.equip.length?String(S.prefs.equip.length):'Aucun'):'À régler')+
   '<h2 class="grp">Apparence</h2>'+
   themePlus()+
   accSec('anim','Animations','<div class="stack"><div class="row" style="justify-content:space-between;gap:10px"><span>Animations</span>'+sg('anim',S.prefs.anim==='on'?'on':'auto',[['auto','Auto'],['on','Toujours']],'Animations')+'</div><p class="sub">'+(rmSys()?(S.prefs.anim==='on'?'Ton appareil demande de réduire les animations, mais « Toujours » les garde.':'Ton appareil demande de réduire les animations : elles sont coupées. Choisis « Toujours » pour les voir.'):'Auto suit le réglage de ton appareil. Il est sur « animations normales ».')+'</p></div>')+
@@ -3707,6 +3741,7 @@ function ssFlash(n1,n2){
 }
 function fx(sel,cls,ms){try{const el=typeof sel==='string'?document.querySelector(sel):sel;if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),ms||600)}catch(e){}}
 let FIRST_ROUTE=true;
+function gdGo(fn,delay){const w=document.querySelector('.gdw');if(!w||rmOn()||S._gdBusy){fn();return}S._gdBusy=true;w.classList.add('leaving');setTimeout(()=>{S._gdBusy=false;fn()},delay||240)}
 function route(){
   let h=location.hash.replace('#','');
   if(FIRST_ROUTE){FIRST_ROUTE=false;if(['seance','records','progres','plus'].includes(h)){h='accueil';try{history.replaceState(null,'',location.pathname+location.search+'#accueil')}catch(e){}}}
@@ -3737,15 +3772,15 @@ document.addEventListener('click',ev=>{
     case 'lv':S.lv=t.dataset.v;render();break;
     case 'det':S.det=!S.det;S.detAnim=!!S.det;render();if(S.det)setTimeout(()=>{S.detAnim=false},1200);break;
     case 'exp':S.exp=!!t.dataset.v;S.fm=null;S.all=false;render();break;
-    case 'gd':{const G=S.gd=S.gd||{},k=t.dataset.k;S._gdJust=t.dataset.v;G[k]=t.dataset.v;G.edit=null;G.more=false;if(k==='goal'){G.mu=[];G.muOk=false}render();break}
-    case 'gd-edit':{const G=S.gd=S.gd||{};G.edit=t.dataset.k;S._gdJust=null;if(t.dataset.k==='mu')G.muOk=false;if(t.dataset.k==='eq'){G.eqTmp=Array.isArray(S.prefs.equip)?S.prefs.equip.slice():[];G.eqNone=Array.isArray(S.prefs.equip)&&!S.prefs.equip.length}render();break}
+    case 'gd':{const G=S.gd=S.gd||{},k=t.dataset.k,v=t.dataset.v;t.setAttribute('aria-pressed','true');t.classList.add('just');gdGo(()=>{S._gdJust=v;G[k]=v;G.edit=null;G.more=false;if(k==='goal'){G.mu=[];G.muOk=false}render()},380);break}
+    case 'gd-edit':{const G=S.gd=S.gd||{};gdGo(()=>{G.edit=t.dataset.k;S._gdJust=null;if(t.dataset.k==='mu')G.muOk=false;if(t.dataset.k==='eq'){G.eqTmp=Array.isArray(S.prefs.equip)?S.prefs.equip.slice():[];G.eqNone=Array.isArray(S.prefs.equip)&&!S.prefs.equip.length}render()});break}
     case 'gd-goal':{const G=S.gd=S.gd||{},v=t.dataset.v,a=G.goals=goalsOf(G).slice(),i=a.indexOf(v);S._gdJust=v;if(i>=0)a.splice(i,1);else if(a.length<3)a.push(v);G.goal=a[0]||null;G.goalOk=false;render();break}
-    case 'gd-gok':{const G=S.gd=S.gd||{},gs=goalsOf(G);if(!gs.length)break;G.goals=gs;G.goal=gs[0];G.goalOk=true;G.edit=null;S._gdJust=null;if(!gs.includes('muscle')){G.mu=[];G.muOk=false}else if(!(G.mu||[]).length)G.muOk=false;render();break}
+    case 'gd-gok':{const G=S.gd=S.gd||{},gs=goalsOf(G);if(!gs.length)break;gdGo(()=>{G.goals=gs;G.goal=gs[0];G.goalOk=true;G.edit=null;S._gdJust=null;if(!gs.includes('muscle')){G.mu=[];G.muOk=false}else if(!(G.mu||[]).length)G.muOk=false;render()});break}
     case 'gd-eq':{const G=S.gd=S.gd||{},v=t.dataset.v;S._gdJust=v;if(!G.eqTmp)G.eqTmp=Array.isArray(S.prefs.equip)?S.prefs.equip.slice():[];if(v==='none'){G.eqNone=!G.eqNone;if(G.eqNone)G.eqTmp=[]}else{G.eqNone=false;const i=G.eqTmp.indexOf(v);if(i>=0)G.eqTmp.splice(i,1);else G.eqTmp.push(v)}render();break}
-    case 'gd-eqok':{const G=S.gd=S.gd||{};S.prefs.equip=G.eqNone?[]:(G.eqTmp||[]).slice();G.eqTmp=null;G.eqNone=false;G.edit=null;S._gdJust=null;try{savePrefs()}catch(e){}render();break}
+    case 'gd-eqok':{const G=S.gd=S.gd||{};gdGo(()=>{S.prefs.equip=G.eqNone?[]:(G.eqTmp||[]).slice();G.eqTmp=null;G.eqNone=false;G.edit=null;S._gdJust=null;try{savePrefs()}catch(e){}render()});break}
     case 'eq-tog':{const v=t.dataset.v,a=Array.isArray(S.prefs.equip)?S.prefs.equip.slice():[];if(v==='none')S.prefs.equip=[];else{const i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);S.prefs.equip=a}try{savePrefs()}catch(e){}render();break}
     case 'gd-mu':{const G=S.gd=S.gd||{},m=t.dataset.m,a=G.mu=G.mu||[],i=a.indexOf(m);if(i>=0)a.splice(i,1);else if(a.length<3)a.push(m);render();break}
-    case 'gd-mok':{const G=S.gd=S.gd||{};G.muOk=true;G.edit=null;render();break}
+    case 'gd-mok':{const G=S.gd=S.gd||{};gdGo(()=>{G.muOk=true;G.edit=null;render()});break}
     case 'gd-more':{const G=S.gd=S.gd||{};G.more=!G.more;render();break}
     case 'gd-reset':S.gd={};S._gdPct=null;S._gdStep=null;render();break;
     case 'go-coach':S.coach=S.coach||{txt:'',busy:false,res:null,err:'',note:''};S.coach.open=true;S.exp=false;try{location.hash='#seance'}catch(e){}route();break;
@@ -3911,6 +3946,7 @@ document.addEventListener('change',ev=>{
 });
 document.addEventListener('click',ev=>{if(ev.target&&ev.target.id==='sheet'){S.picker=null;paintSheetEl()}});
 window.addEventListener('hashchange',route);
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='eqother'){S.prefs.equipOther=String(t.value||'').trim().slice(0,160);try{savePrefs()}catch(x){}}});
 document.querySelectorAll('.tabs a').forEach(l=>l.addEventListener('click',()=>{if(S.needProg){S.needProg=false;setTimeout(route,0)}}));
 document.addEventListener('touchstart',e=>{const t=e.touches&&e.touches[0];if(t)dragStart(e.target,t.clientY)},{passive:true});
 document.addEventListener('touchmove',e=>{const t=e.touches&&e.touches[0];if(!t)return;drag.y=t.clientY;if(drag.on)e.preventDefault();else if(drag.timer&&Math.abs(t.clientY-drag.sy)>10){clearTimeout(drag.timer);drag.timer=null}},{passive:false});
