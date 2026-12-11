@@ -1180,6 +1180,13 @@ body.rm .gdw *,body.rm .gdw *::after{animation:none!important;transition:none!im
 .gdw.enter .eqg:nth-child(2){animation-delay:70ms}.gdw.enter .eqg:nth-child(3){animation-delay:140ms}.gdw.enter .eqg:nth-child(4){animation-delay:210ms}.gdw.enter .eqg:nth-child(5){animation-delay:280ms}
 body.rm .gdw.leaving *{animation:none!important}
 </style>
+<style id="beta10">
+/* mobile : le fond est porté par <html> pour que #bgfx (z-index:-1) reste visible devant lui */
+@media not all and (min-width:700px) and (min-height:620px) and (pointer:fine){
+  html{background:var(--bg)!important}
+  body{background:transparent!important}
+}
+</style>
 </head>
 <body>
 
